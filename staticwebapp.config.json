@@ -1,0 +1,7 @@
+{
+  "routes": [
+    { "route": "/factory/*", "statusCode": 404 },
+    { "route": "/.claude/*", "statusCode": 404 },
+    { "route": "/AGENTS.md", "statusCode": 404 }
+  ]
+}
