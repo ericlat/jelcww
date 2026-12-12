@@ -1,50 +1,53 @@
-const siteKey = '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI';
-const form = document.querySelector('form');
+const form = document.getElementById('contactForm');
 const submitBtn = document.getElementById('submitBtn');
+const formStatus = document.getElementById('formStatus');
 
-form.addEventListener('submit', function(e) {
+function showStatus(message, isError) {
+  formStatus.textContent = message;
+  formStatus.classList.toggle('is-error', isError);
+}
+
+// The browser checks the fields first: submit only fires when they are valid.
+form.addEventListener('submit', async (e) => {
   e.preventDefault();
 
-  // Basic validation
-  const name = document.getElementById('name').value.trim();
-  const email = document.getElementById('email').value.trim();
-  const message = document.getElementById('message').value.trim();
-
-  if (!name || !email || !message) {
-    alert('Please fill in all fields.');
+  if (!window.grecaptcha || !grecaptcha.getResponse) {
+    showStatus('The robot check didn\'t load. Please refresh the page, or turn off your ad blocker, and try again.', true);
+    return;
+  }
+  const recaptchaToken = grecaptcha.getResponse();
+  if (!recaptchaToken) {
+    showStatus('Please tick the "I\'m not a robot" box.', true);
     return;
   }
 
-  // Disable button while processing
   submitBtn.disabled = true;
   submitBtn.textContent = 'Sending...';
+  showStatus('', false);
 
-  grecaptcha.ready(() => {
-    grecaptcha.execute(siteKey, { action: 'contact_form' }).then(token => {
-      document.getElementById('recaptchaToken').value = token;
-
-      fetch('/send.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, message, recaptcha_token: token })
+  try {
+    const res = await fetch('/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: form.elements.name.value,
+        email: form.elements.email.value,
+        message: form.elements.message.value,
+        recaptchaToken
       })
-      .then(res => res.json())
-      .then(data => {
-        if (data.success) {
-          alert('Message sent! We\'ll get back to you soon.');
-          form.reset();
-          document.getElementById('name').focus();
-        } else {
-          alert('Bot detected or server error. Please try again.');
-        }
-      })
-      .catch(() => {
-        alert('Network error. Please check your connection and try again.');
-      })
-      .finally(() => {
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Send Message';
-      });
     });
-  });
+    const data = await res.json();
+    if (data.success) {
+      form.reset();
+      showStatus('Message sent! We\'ll get back to you soon.', false);
+    } else {
+      showStatus(data.error, true);
+    }
+  } catch {
+    showStatus('Your message could not be sent. Please check your connection and try again.', true);
+  } finally {
+    grecaptcha.reset(); // each robot check works only once
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Send Message';
+  }
 });

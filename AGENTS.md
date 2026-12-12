@@ -2,11 +2,14 @@
 
 The one-page marketing site of a custom furniture and cabinetry shop in
 Nashville, TN: hero, about and gallery, contact form. Plain HTML, CSS and
-JavaScript, with no framework and no build step.
+JavaScript, with no framework and no build step, plus one Azure Function.
 
 - `index.html`: the page, with its SEO tags and JSON-LD
 - `css/style.css`: every style. There are no design tokens; reuse its values.
 - `js/nav.js`: mobile menu and smooth scrolling. `js/form.js`: contact form.
+- `api/`: the Azure Function behind `POST /api/contact`. `src/contact.js`
+  validates the fields, verifies the reCAPTCHA v2 checkbox with Google and sends
+  the email through Resend. `src/functions/contact.js` only registers it.
 - `assets/images/`: photos and logos. Azure serves from Linux, so paths are case
   sensitive (`.PNG` isn't `.png`).
 - `staticwebapp.config.json`: Azure Static Web Apps routing. Azure uploads the
@@ -18,7 +21,16 @@ deployment.
 
 ## Setup
 
-A fresh checkout needs no install step and no env files.
+A fresh checkout needs no install step and no env files. Run `npm ci` in `api/`
+only to run the function in the Azure Functions host.
+
+The contact API reads these app settings in Azure (Static Web App →
+Environment variables). Never commit their values:
+
+- `RECAPTCHA_SECRET_KEY`: pairs with the public `data-sitekey` in `index.html`
+- `RESEND_API_KEY`
+- `CONTACT_FROM_EMAIL`: a sender Resend accepts for the account
+- `CONTACT_TO_EMAIL`: the inbox that receives messages
 
 ## Dev server
 
@@ -40,7 +52,7 @@ On macOS or Linux: `lsof -tiTCP:<port> -sTCP:LISTEN | xargs kill`.
 
 `bash factory/checks.sh` checks JavaScript syntax, that every local file, anchor
 and id the pages reference exists with the right case, image `alt` attributes,
-JSON and CSS structure. `send.php` isn't checked: the project has no PHP.
+JSON and CSS structure, and runs the contact API's tests (`api/test/`).
 
 ## Software factory
 

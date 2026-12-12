@@ -5,8 +5,9 @@
 # the working directory. Keep it fast, deterministic and non-interactive: no
 # watch modes, no prompts, nothing that rewrites files.
 #
-# The site is static files with no build step, so these checks parse the source
-# and verify its references. They need only node, git and python3.
+# The site is static files with no build step, so these checks parse the source,
+# verify its references and run the contact API's tests. They need only node, git
+# and python3: the tests don't load the API's npm dependency.
 set -euo pipefail
 
 git ls-files -co --exclude-standard -- '*.js' | while IFS= read -r f; do
@@ -14,6 +15,8 @@ git ls-files -co --exclude-standard -- '*.js' | while IFS= read -r f; do
   echo "node --check $f"
   node --check "$f"
 done
+
+node --test "api/test/*.test.js"
 
 python3 -I -X utf8 - <<'PY'
 import json

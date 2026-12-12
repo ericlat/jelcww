@@ -1,2 +1,4 @@
 /factory/jobs/
 /.worktrees/
+/api/node_modules/
+/api/local.settings.json

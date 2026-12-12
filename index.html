@@ -37,10 +37,7 @@
   <link rel="stylesheet" href="css/style.css"/>
 
   <!-- reCAPTCHA -->
-  <script src="https://www.google.com/recaptcha/api.js?render=6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI" async defer></script>
-
-  <!-- EmailJS -->
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer></script>
+  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 
   <!-- JSON-LD Schema -->
   <script type="application/ld+json">
@@ -161,7 +158,7 @@
     <section id="contact" aria-labelledby="contact-heading">
       <h2 id="contact-heading">Contact</h2>
       <p>Have a custom project in mind? We'd love to hear about it.</p>
-      <form novalidate aria-label="Contact form">
+      <form id="contactForm" method="post" aria-label="Contact form">
 
         <div class="form-group">
           <label for="name">Your Name</label>
@@ -170,6 +167,7 @@
             id="name"
             name="name"
             autocomplete="name"
+            maxlength="100"
             required
             aria-required="true"
             placeholder="Jane Smith"/>
@@ -182,6 +180,7 @@
             id="email"
             name="email"
             autocomplete="email"
+            maxlength="254"
             required
             aria-required="true"
             placeholder="jane@example.com"/>
@@ -192,18 +191,15 @@
           <textarea
             id="message"
             name="message"
+            maxlength="5000"
             required
             aria-required="true"
             placeholder="Tell us about your project..."></textarea>
         </div>
 
-        <input type="hidden" id="recaptchaToken" name="recaptcha_token"/>
-        <p class="recaptcha-note">
-          Protected by reCAPTCHA —
-          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy</a> &amp;
-          <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Terms</a>
-        </p>
+        <div class="g-recaptcha" data-sitekey="6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI"></div>
         <button type="submit" id="submitBtn">Send Message</button>
+        <p id="formStatus" class="form-status" role="status"></p>
 
       </form>
     </section>
