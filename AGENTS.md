@@ -1,15 +1,20 @@
 # JEL Custom Woodworks
 
-The one-page marketing site of a custom furniture and cabinetry shop in
-Nashville, TN: hero, about and gallery, contact form. Plain HTML, CSS and
-JavaScript, with no framework and no build step, plus one Azure Function.
+The marketing site of a custom furniture and cabinetry shop in Nashville, TN:
+a homepage (hero, three gallery cards, about, contact form) and one page per
+gallery. Plain HTML, CSS and JavaScript, with no framework and no build step,
+plus one Azure Function.
 
-- `index.html`: the page, with its SEO tags and JSON-LD
+- `index.html`: the homepage, with its SEO tags and JSON-LD
+- `cabinetry-furniture/`, `outdoor/`, `art-commissions/`: one `index.html` per
+  gallery. They repeat the homepage's nav, mobile menu and footer, so change
+  those on all four pages. They use root-absolute paths (`/css/...`).
 - `css/style.css`: every style. There are no design tokens; reuse its values.
 - `js/nav.js`: mobile menu and smooth scrolling. `js/form.js`: contact form.
+  `js/lightbox.js`: the gallery pages' photo viewer (a `<dialog>`).
 - `api/`: the Azure Function behind `POST /api/contact`. `src/contact.js`
-  validates the fields, verifies the reCAPTCHA v2 checkbox with Google and sends
-  the email through Resend. `src/functions/contact.js` only registers it.
+  validates the fields, verifies the Cloudflare Turnstile token (invisible for
+  most visitors) and sends the email through Resend. `src/functions/contact.js` only registers it.
 - `assets/images/`: photos and logos. Azure serves from Linux, so paths are case
   sensitive (`.PNG` isn't `.png`).
 - `staticwebapp.config.json`: Azure Static Web Apps routing. Azure uploads the
@@ -27,7 +32,7 @@ only to run the function in the Azure Functions host.
 The contact API reads these app settings in Azure (Static Web App →
 Environment variables). Never commit their values:
 
-- `RECAPTCHA_SECRET_KEY`: pairs with the public `data-sitekey` in `index.html`
+- `TURNSTILE_SECRET_KEY`: pairs with the public `data-sitekey` in `index.html`
 - `RESEND_API_KEY`
 - `CONTACT_FROM_EMAIL`: a sender Resend accepts for the account
 - `CONTACT_TO_EMAIL`: the inbox that receives messages
