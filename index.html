@@ -36,8 +36,8 @@
   <!-- Styles -->
   <link rel="stylesheet" href="css/style.css"/>
 
-  <!-- reCAPTCHA -->
-  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+  <!-- Cloudflare Turnstile (contact form robot check) -->
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
   <!-- JSON-LD Schema -->
   <script type="application/ld+json">
@@ -82,6 +82,7 @@
     </a>
     <div class="nav-links" id="navLinks" role="list">
       <a href="#home" role="listitem">Home</a>
+      <a href="#work" role="listitem">Work</a>
       <a href="#about" role="listitem">About</a>
       <a href="#contact" role="listitem">Contact</a>
     </div>
@@ -108,6 +109,7 @@
     <img src="assets/images/jel-logo-mark-outline-smooth-black.PNG" alt="JEL Custom Woodworks logo" class="mobile-logo"/>
     <nav aria-label="Mobile navigation">
       <a href="#home">Home</a>
+      <a href="#work">Work</a>
       <a href="#about">About</a>
       <a href="#contact">Contact</a>
     </nav>
@@ -120,7 +122,42 @@
     <section class="hero" id="home" aria-label="Hero banner">
       <h1>Custom woodworking that fits your life</h1>
       <p><i>Handcrafted in Nashville, TN — made with thoughtful design and lasting quality</i></p>
-      <a href="#about" class="btn">Discover Our Work</a>
+      <a href="#work" class="btn">View Our Work</a>
+    </section>
+
+    <!-- WORK: one card per gallery -->
+    <section id="work" aria-labelledby="work-heading">
+      <h2 id="work-heading">Our Work</h2>
+      <p>Choose a collection to see the pieces we've built.</p>
+      <ul class="category-cards">
+        <li>
+          <a class="category-card" href="/cabinetry-furniture/">
+            <img src="/assets/images/IMG_4948.jpg" alt="" width="1170" height="1455" loading="lazy"/>
+            <span class="category-card-text">
+              <span class="category-card-title">Custom Cabinetry and Furniture</span>
+              <span class="category-card-cta">View gallery <span aria-hidden="true">&rarr;</span></span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a class="category-card" href="/outdoor/">
+            <img src="/assets/images/IMG_4955.jpg" alt="" width="1170" height="1428" loading="lazy"/>
+            <span class="category-card-text">
+              <span class="category-card-title">Outdoor</span>
+              <span class="category-card-cta">View gallery <span aria-hidden="true">&rarr;</span></span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a class="category-card" href="/art-commissions/">
+            <img src="/assets/images/IMG_4953.jpg" alt="" width="1091" height="1184" loading="lazy"/>
+            <span class="category-card-text">
+              <span class="category-card-title">Art and Commissions</span>
+              <span class="category-card-cta">View gallery <span aria-hidden="true">&rarr;</span></span>
+            </span>
+          </a>
+        </li>
+      </ul>
     </section>
 
     <hr/>
@@ -136,20 +173,6 @@
         Honest, lasting work built with thoughtfulness, made for your space.<br><br>
         <i>If it's made of wood, we work with it.</i>
       </p>
-      <div class="grid" role="list" aria-label="Workshop gallery">
-        <img role="listitem" src="./assets/images/IMG_4951.jpg" alt="Custom handcrafted woodwork display"/>
-        <img role="listitem" src="./assets/images/IMG_4948.jpg" alt="Bespoke wood furniture piece"/>
-        <img role="listitem" src="./assets/images/IMG_4957.jpg" alt="Custom wood commission detail"/>
-        <img role="listitem" src="./assets/images/IMG_4953.jpg" alt="Handcrafted cabinetry detail"/>
-        <img role="listitem" src="./assets/images/jel-text-smooth-black.PNG" style="opacity: 0.8;" alt="JEL Custom Woodworks branding"/>
-        <img role="listitem" src="./assets/images/IMG_4954.jpg" alt="Custom furniture craftsmanship"/>
-        <img role="listitem" src="./assets/images/IMG_4955.jpg" alt="Woodworking workshop piece"/>
-        <img role="listitem" src="./assets/images/IMG_4956.jpg" alt="Handmade wood art piece"/>
-        <img role="listitem" src="./assets/images/IMG_4949.jpg" alt="Custom wood furniture Nashville"/>
-        <img role="listitem" src="./assets/images/IMG_4952.jpg" alt="Bespoke cabinetry Nashville TN"/>
-        <img role="listitem" src="./assets/images/IMG_1418.jpeg" alt="Custom Barn door"/>
-        <img role="listitem" src="./assets/images/IMG_4958.jpg" alt="Cedar trim woodwork"/>
-      </div>
     </section>
 
     <hr/>
@@ -197,7 +220,12 @@
             placeholder="Tell us about your project..."></textarea>
         </div>
 
-        <div class="g-recaptcha" data-sitekey="6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI"></div>
+        <div
+          class="cf-turnstile"
+          data-sitekey="0x4AAAAAAGty0gvxbvJvrZoY"
+          data-action="contact"
+          data-appearance="interaction-only"
+          data-callback="onCaptchaToken"></div>
         <button type="submit" id="submitBtn">Send Message</button>
         <p id="formStatus" class="form-status" role="status"></p>
 

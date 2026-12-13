@@ -3,20 +3,20 @@ const assert = require('node:assert/strict');
 const { handleContact } = require('../src/contact');
 
 const ENV = {
-  RECAPTCHA_SECRET_KEY: 'captcha-secret',
+  TURNSTILE_SECRET_KEY: 'captcha-secret',
   RESEND_API_KEY: 'resend-key',
   CONTACT_FROM_EMAIL: 'Site <site@example.com>',
   CONTACT_TO_EMAIL: 'owner@example.com'
 };
-const VALID = { name: 'Jane Smith', email: 'jane@example.com', message: 'A table\nplease', recaptchaToken: 'tok' };
+const VALID = { name: 'Jane Smith', email: 'jane@example.com', message: 'A table\nplease', captchaToken: 'tok' };
 
-async function submit(body, { env = ENV, human = true, captchaStatus = 200, emailStatus = 200 } = {}) {
+async function submit(body, { env = ENV, human = true, action = 'contact', captchaStatus = 200, emailStatus = 200 } = {}) {
   const calls = [];
   const logs = [];
   const fetch = async (url, options) => {
     calls.push({ url, ...options });
     return url.includes('siteverify')
-      ? new Response(JSON.stringify({ success: human }), { status: captchaStatus })
+      ? new Response(JSON.stringify({ success: human, action }), { status: captchaStatus })
       : new Response('{}', { status: emailStatus });
   };
   const request = { text: async () => (typeof body === 'string' ? body : JSON.stringify(body)) };
@@ -28,6 +28,7 @@ test('verifies the visitor, then emails the owner', async () => {
   const { res, calls } = await submit(VALID);
   assert.deepEqual(res, { status: 200, jsonBody: { success: true } });
   assert.equal(calls.length, 2);
+  assert.equal(calls[0].url, 'https://challenges.cloudflare.com/turnstile/v0/siteverify');
   assert.equal(calls[0].body.get('secret'), 'captcha-secret');
   assert.equal(calls[0].body.get('response'), 'tok');
   const email = JSON.parse(calls[1].body);
@@ -43,7 +44,13 @@ test('sends nothing when the robot check fails', async () => {
   assert.equal(calls.length, 1);
 });
 
-test('fails closed when reCAPTCHA is down', async () => {
+test('rejects a token issued for another action', async () => {
+  const { res, calls } = await submit(VALID, { action: 'login' });
+  assert.equal(res.status, 400);
+  assert.equal(calls.length, 1);
+});
+
+test('fails closed when Turnstile is down', async () => {
   const { res, calls } = await submit(VALID, { captchaStatus: 503 });
   assert.equal(res.status, 502);
   assert.equal(calls.length, 1);
@@ -60,8 +67,8 @@ test('rejects bad input before calling any service', async () => {
     { ...VALID, email: 'jane@example.com\r\nBcc: x@example.com' },
     { ...VALID, message: ['x'] },
     { ...VALID, message: 'x'.repeat(5001) },
-    { ...VALID, recaptchaToken: undefined },
-    { ...VALID, recaptchaToken: {} }
+    { ...VALID, captchaToken: undefined },
+    { ...VALID, captchaToken: {} }
   ];
   for (const body of bad) {
     const { res, calls } = await submit(body);
@@ -78,8 +85,8 @@ test('reports an email failure without leaking details', async () => {
 });
 
 test('refuses to run without its settings', async () => {
-  const { res, calls, logs } = await submit(VALID, { env: { ...ENV, RECAPTCHA_SECRET_KEY: '' } });
+  const { res, calls, logs } = await submit(VALID, { env: { ...ENV, TURNSTILE_SECRET_KEY: '' } });
   assert.equal(res.status, 500);
   assert.equal(calls.length, 0);
-  assert.match(logs[0], /RECAPTCHA_SECRET_KEY/);
+  assert.match(logs[0], /TURNSTILE_SECRET_KEY/);
 });

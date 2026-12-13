@@ -1,6 +1,7 @@
-const SETTINGS = ['RECAPTCHA_SECRET_KEY', 'RESEND_API_KEY', 'CONTACT_FROM_EMAIL', 'CONTACT_TO_EMAIL'];
+const SETTINGS = ['TURNSTILE_SECRET_KEY', 'RESEND_API_KEY', 'CONTACT_FROM_EMAIL', 'CONTACT_TO_EMAIL'];
 const LIMITS = { name: 100, email: 254, message: 5000 };
-const MAX_BODY = 20000; // characters, including the reCAPTCHA token
+const MAX_BODY = 20000; // characters, including the captcha token
+const CAPTCHA_ACTION = 'contact'; // matches data-action on the widget in index.html
 const TIMEOUT_MS = 10000;
 
 const reply = (status, error) => ({
@@ -25,13 +26,14 @@ function validate(data) {
 }
 
 async function isHuman(token, { env, fetch }) {
-  const res = await fetch('https://www.google.com/recaptcha/api/siteverify', {
+  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
     method: 'POST',
-    body: new URLSearchParams({ secret: env.RECAPTCHA_SECRET_KEY, response: token }),
+    body: new URLSearchParams({ secret: env.TURNSTILE_SECRET_KEY, response: token }),
     signal: AbortSignal.timeout(TIMEOUT_MS)
   });
-  if (!res.ok) throw new Error(`reCAPTCHA returned ${res.status}`);
-  return (await res.json()).success === true;
+  if (!res.ok) throw new Error(`Turnstile returned ${res.status}`);
+  const result = await res.json();
+  return result.success === true && result.action === CAPTCHA_ACTION;
 }
 
 async function sendEmail({ name, email, message }, { env, fetch }) {
@@ -73,14 +75,14 @@ async function handleContact(request, { env, fetch, log }) {
 
   const { fields, error } = validate(data);
   if (error) return reply(400, error);
-  const token = data.recaptchaToken;
+  const token = data.captchaToken;
   if (typeof token !== 'string' || !token) {
-    return reply(400, 'Please tick the "I\'m not a robot" box.');
+    return reply(400, 'The robot check didn\'t complete. Please wait a moment and try again.');
   }
 
   try {
     if (!(await isHuman(token, { env, fetch }))) {
-      return reply(400, 'The robot check failed or expired. Please tick the box again.');
+      return reply(400, 'The robot check failed or expired. Please try again.');
     }
     await sendEmail(fields, { env, fetch });
   } catch (e) {
