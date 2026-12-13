@@ -17,8 +17,13 @@ plus one Azure Function.
   most visitors) and sends the email through Resend. `src/functions/contact.js` only registers it.
 - `assets/images/`: photos and logos. Azure serves from Linux, so paths are case
   sensitive (`.PNG` isn't `.png`).
+- `robots.txt`: allows all crawlers and points them to the sitemap.
+- `sitemap.xml`: lists every public page by its canonical URL, so add a new
+  page there too.
 - `staticwebapp.config.json`: Azure Static Web Apps routing. Azure uploads the
-  whole repo root; this file returns 404 for what isn't part of the site.
+  whole repo root; this file returns 404 for what isn't part of the site. It
+  also sets the site's security headers (`globalHeaders`); there is deliberately
+  no Content-Security-Policy or HSTS yet.
 
 **Every push to `main` deploys the live site**
 (`.github/workflows/azure-static-web-apps-*.yml`). Pull requests get a preview
