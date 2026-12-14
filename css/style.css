@@ -234,7 +234,7 @@ section p {
 
 /* ABOUT */
 .about-body { display: flex; align-items: center; gap: 40px; }
-.about-logo { flex-shrink: 0; width: 240px; height: auto; opacity: 0.8; }
+.about-logo { flex: 1 0 240px; min-width: 0; max-width: 660px; height: auto; margin: 0 auto; opacity: 0.8; }
 
 /* CATEGORY CARDS (homepage, and the "more work" links on gallery pages) */
 .category-cards {
@@ -506,7 +506,7 @@ footer p {
   section { padding: 60px 24px; }
   section h2 { font-size: 2rem; }
   .about-body { flex-direction: column; align-items: flex-start; }
-  .about-logo { width: 125px; }
+  .about-logo { flex: none; width: 100%; max-width: none; }
   .page-header h1 { font-size: 2rem; }
   .category-cards, .category-cards--pair { grid-template-columns: 1fr; gap: 16px; }
   .category-card { aspect-ratio: 3 / 2; }
