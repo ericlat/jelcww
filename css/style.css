@@ -238,10 +238,9 @@ section p {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 24px;
-  max-width: 1200px;
   margin-top: 40px;
 }
-.category-cards--pair { grid-template-columns: repeat(2, 1fr); max-width: 800px; }
+.category-cards--pair { grid-template-columns: repeat(2, 1fr); }
 
 .category-card {
   position: relative;
@@ -337,7 +336,6 @@ section p {
   list-style: none;
   columns: 3 280px;
   column-gap: 16px;
-  max-width: 1200px;
   margin-top: 40px;
 }
 .gallery li { break-inside: avoid; margin-bottom: 16px; }
