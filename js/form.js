@@ -1,58 +1,56 @@
 const form = document.getElementById('contactForm');
 const submitBtn = document.getElementById('submitBtn');
 const formStatus = document.getElementById('formStatus');
-const TOKEN_WAIT_MS = 30000;
+const LOAD_WAIT_MS = 10000;
+const NOT_LOADED = 'The robot check didn\'t load. Please refresh the page, or turn off your ad blocker, and try again.';
 
 function showStatus(message, isError) {
   formStatus.textContent = message;
   formStatus.classList.toggle('is-error', isError);
 }
 
+// Send stays disabled until Turnstile has a token for this visitor.
+let hasToken = false;
+
 function setBusy(label) {
-  submitBtn.disabled = Boolean(label);
+  submitBtn.disabled = Boolean(label) || !hasToken;
   submitBtn.textContent = label || 'Send Message';
 }
 
-// Turnstile checks the visitor in the background and calls this (data-callback
-// in index.html) when it has a token. It shows a checkbox only when it must.
-let tokenWaiters = [];
+// Turnstile checks the visitor in the background and calls these (data-*-callback
+// in index.html). It shows a checkbox only when it must.
 window.onCaptchaToken = () => {
-  tokenWaiters.forEach((resolve) => resolve());
-  tokenWaiters = [];
+  hasToken = true;
+  setBusy(null);
+};
+window.onCaptchaExpired = () => {
+  hasToken = false;
+  setBusy(null);
 };
 
-function waitForToken() {
-  const token = turnstile.getResponse();
-  if (token) return Promise.resolve(token);
-  return new Promise((resolve) => {
-    const done = () => {
-      clearTimeout(timer);
-      resolve(turnstile.getResponse() || '');
-    };
-    const timer = setTimeout(done, TOKEN_WAIT_MS);
-    tokenWaiters.push(done);
-  });
-}
+// A blocked script would leave Send disabled with no explanation.
+setTimeout(() => {
+  if (!window.turnstile) showStatus(NOT_LOADED, true);
+}, LOAD_WAIT_MS);
 
 // The browser checks the fields first: submit only fires when they are valid.
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
 
   if (!window.turnstile || !turnstile.getResponse) {
-    showStatus('The robot check didn\'t load. Please refresh the page, or turn off your ad blocker, and try again.', true);
+    showStatus(NOT_LOADED, true);
     return;
   }
 
-  setBusy('Verifying...');
-  showStatus('', false);
-  const captchaToken = await waitForToken();
+  const captchaToken = turnstile.getResponse();
   if (!captchaToken) {
-    setBusy(null);
+    onCaptchaExpired();
     showStatus('The robot check didn\'t complete. If a check box appeared above the button, tick it, then send again.', true);
     return;
   }
 
   setBusy('Sending...');
+  showStatus('', false);
   try {
     const res = await fetch('/api/contact', {
       method: 'POST',
@@ -74,7 +72,9 @@ form.addEventListener('submit', async (e) => {
   } catch {
     showStatus('Your message could not be sent. Please check your connection and try again.', true);
   } finally {
-    turnstile.reset(); // each token works only once
+    // Each token works only once: wait for a fresh one before allowing another send.
+    hasToken = false;
+    turnstile.reset();
     setBusy(null);
   }
 });

@@ -232,8 +232,11 @@
           data-sitekey="0x4AAAAAAGty0gvxbvJvrZoY"
           data-action="contact"
           data-appearance="interaction-only"
-          data-callback="onCaptchaToken"></div>
-        <button type="submit" id="submitBtn">Send Message</button>
+          data-callback="onCaptchaToken"
+          data-expired-callback="onCaptchaExpired"
+          data-error-callback="onCaptchaExpired"
+          data-timeout-callback="onCaptchaExpired"></div>
+        <button type="submit" id="submitBtn" disabled>Send Message</button>
         <p id="formStatus" class="form-status" role="status"></p>
 
       </form>
